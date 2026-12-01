@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ev Bütçesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm household ledger with a newspaper graphics desk's clarity
+   IDEA: the family's monthly money page — a leader page for the home
+   PICTURE: the live summary itself: what's left, budget meter, category bars, 6-month trend
+   COLOUR and TYPE: white and ink, red for spending, slate for income; Source Serif 4 + Inter
+   LAYOUT: red tab top-left, summary first, bottom tab bar + add button on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e8eef1);--mute:light-dark(#59636c,#98a7b1);--panel:light-dark(#e3ecf0,#172429);--line:light-dark(#d3dde2,#27373f);--red:light-dark(#e3120b,#ff5c50);--slate:light-dark(#2e6f8e,#74b6d5);--amber:light-dark(#c06a12,#f0a350);--card:light-dark(#fff,#132026)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,4vw,34px)}h3{font-size:20px}
+button,input,select,textarea{font:inherit;color:inherit}
+.band{padding:clamp(18px,3vw,40px) max(4vw,16px);max-width:1100px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;padding:0 max(4vw,16px);max-width:1100px;margin:0 auto;min-height:56px;border-bottom:1px solid var(--line)}
+.tab{background:var(--red);color:#fff;font-family:"Source Serif 4",serif;font-weight:600;font-size:20px;padding:12px 14px 10px;align-self:stretch;display:flex;align-items:flex-end}
+.top .sp{flex:1}#sync{font-size:13px;color:var(--mute)}
+.mute{color:var(--mute)}.small{font-size:13px}
+.per{display:flex;align-items:center;gap:6px}
+.per div{display:grid;text-align:center;min-width:150px}.per b{font-size:17px}.per small{font-size:13px;color:var(--mute)}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;cursor:pointer;line-height:1}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0;border-top:3px solid var(--ink);margin-top:14px}
+.hero>div{padding:16px 0}
+.big .lbl,.kv span{display:block;font-size:13px;color:var(--mute)}
+.big .num{font-family:"Source Serif 4",serif;font-weight:600;font-size:clamp(40px,8vw,64px);line-height:1;display:block;margin:6px 0;white-space:nowrap}
+.kvs{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-left:1px solid var(--line);padding-left:20px!important;align-content:center}
+.kv b{font-size:clamp(20px,3vw,26px);font-weight:600;white-space:nowrap}
+.in{color:var(--slate)}.out{color:var(--red)}
+.meter{height:12px;background:var(--panel);border-radius:6px;overflow:hidden;margin:10px 0 6px}.meter i{display:block;height:100%;border-radius:6px}
+.budg{grid-column:1/-1;border-top:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:22px}
+.blk{border-top:1px solid var(--ink);padding-top:12px;margin-top:22px}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.crow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.crow .cn{display:flex;align-items:center;gap:8px;font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.crow .bar{height:10px;background:var(--panel);border-radius:5px;overflow:hidden}.crow .bar i{display:block;height:100%}
+.crow .cv{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
+.crow small{grid-column:2/-1;font-size:12px;margin-top:-6px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.fig{position:relative;height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;gap:14px;font-size:13px;color:var(--mute)}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.alert{border-left:4px solid var(--red);background:var(--panel);padding:10px 12px;margin-top:10px;font-size:15px}
+.alert.warn{border-color:var(--amber)}
+.lst{list-style:none;margin:0;padding:0}
+.lst>li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tm{flex:1;display:grid;min-width:0}.tm b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm small{color:var(--mute);font-size:13px}
+.ta{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.txr{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:10px 0;text-align:left;cursor:pointer;min-height:44px}
+.dayh{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);background:var(--panel);padding:6px 10px;margin-top:12px;border-radius:4px}
+.lst.tx>li{padding:0}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.ghost{background:transparent}.btn.danger{color:var(--red)}.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label.drop:focus-within{outline:3px solid var(--slate);outline-offset:2px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.empty{color:var(--mute);background:var(--panel);padding:14px;border-radius:8px;margin:8px 0}
+.welcome{background:var(--panel);padding:20px;border-radius:10px;margin-top:16px}
+input:not([type=checkbox]),select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card);width:100%}
+textarea{min-height:120px}
+.fld{display:grid;gap:4px;margin-top:12px}.fld>span,.lbl2{font-size:13px;color:var(--mute);margin-top:12px;display:block}
+.fld.amt input{font-size:28px;font-weight:600;min-height:60px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;background:var(--panel);border-radius:10px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:8px;background:none;cursor:pointer;font-weight:600;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.seg.sm button{min-height:36px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:15px}
+.chip.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
+.err{color:var(--red);min-height:1.2em;margin:8px 0 0;font-size:14px}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:12px}
+.tog{display:flex;gap:6px;align-items:center;font-size:14px;white-space:nowrap}
+.tog input{width:20px;height:20px}
+.hsum{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:15px}
+.budl{list-style:none;margin:0;padding:0}
+.budl li{display:grid;grid-template-columns:auto minmax(0,1fr) 9em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.bn{display:grid}.bn small{color:var(--mute);font-size:12px}
+.mini{display:block;height:6px;background:var(--panel);border-radius:3px;overflow:hidden;margin-top:4px}.mini i{display:block;height:100%}
+.bi{text-align:right}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+.rb{display:flex;gap:6px}
+.drop{display:grid;place-items:center;text-align:center;gap:8px;border:2px dashed var(--line);border-radius:12px;padding:34px 16px;cursor:pointer;background:var(--panel);margin-top:16px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop svg{width:56px;height:56px;stroke:var(--red);fill:none;stroke-width:1.6}
+.drop b{font-size:18px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px;font-size:14px}
+.steps div{border-top:3px solid var(--slate);padding-top:8px}
+#estat{margin-top:14px;font-size:15px}
+#estat.bad{color:var(--red)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.rlist{list-style:none;margin:10px 0 0;padding:0}
+.rrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.rrow.off{opacity:.5}.rrow b{display:block;font-weight:600;overflow-wrap:anywhere}.rrow small{color:var(--mute);font-size:13px}
+.rrow em{color:var(--amber);font-style:normal}
+.rsel{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px;margin-top:6px}
+.rsel select{min-height:38px;font-size:14px;padding:4px 6px}
+.ramt{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.ramt.out{color:var(--red)}.ramt.in{color:var(--slate)}.ramt.transfer{color:var(--mute);text-decoration:line-through}
+.ck input{width:22px;height:22px;margin-top:2px}
+.sticky{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+#aiout{white-space:pre-wrap;background:var(--panel);padding:14px;border-radius:8px;margin-top:10px;font-size:15px}
+.bnav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.bnav button{flex:1;max-width:140px;background:none;border:0;display:grid;justify-items:center;gap:2px;padding:8px 0 6px;font-size:12px;color:var(--mute);cursor:pointer;min-height:56px}
+.bnav button[hidden]{display:none}.bnav button.on{color:var(--red);font-weight:600}
+.bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fab{position:fixed;right:max(16px,calc(50vw - 534px));bottom:calc(76px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:34px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;z-index:21}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sh{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 18px calc(24px + env(safe-area-inset-bottom))}
+.shh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.kvs{border-left:0;padding-left:0!important;border-top:1px solid var(--line)}.grid2{grid-template-columns:1fr;gap:0}.filters{grid-template-columns:1fr 1fr}.filters #fq{grid-column:1/-1}.steps{grid-template-columns:1fr}}
+@media(max-width:420px){.crow{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}.budl li{grid-template-columns:auto minmax(0,1fr) 7em}.per div{min-width:120px}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}#toast{transition:none}}
+</style></head><body>
+<header class="top"><div class="tab">Ev Bütçesi</div><span class="sp"></span><span id="sync">Yükleniyor…</span></header>
+<main>
+<section id="v-ozet"></section>
+<section id="v-hareketler" hidden></section>
+<section id="v-ekstre" hidden></section>
+<section id="v-planla" hidden></section>
+<section id="v-ayarlar" hidden></section>
+</main>
+<button class="fab" data-act="add" aria-label="Yeni işlem ekle">+</button>
+<nav class="bnav" aria-label="Bölümler">
+<button data-go="ozet"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 2.5V9h6.5A7 7 0 0 0 15 2.5z"/></svg>Özet</button>
+<button data-go="hareketler"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Hareketler</button>
+<button data-go="ekstre"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/></svg>Ekstre</button>
+<button data-go="planla"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Planla</button>
+<button data-go="ayarlar"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Ayarlar</button>
+</nav>
+<div class="sheet" id="sheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="shTitle"><div class="shh"><h3 id="shTitle"></h3><button class="ib" data-act="close" aria-label="Kapat">×</button></div><div id="shBody"></div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const F0=new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:0});
+const F2=new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',minimumFractionDigits:2,maximumFractionDigits:2});
+const m0=v=>F0.format(v||0),m2=v=>F2.format(v||0);
+const MON=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+const MONL=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>ymd(new Date());
+const fmtD=s=>{const d=parseD(s);return d.getDate()+' '+MON[d.getMonth()]};
+const fmtIn=n=>String(n).replace('.',',');
+const safeC=c=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:'#888';
+const PAL=['#e3120b','#2e6f8e','#d9822b','#3f8f5a','#7b5ea7','#c2417a','#1f9e9e','#a07c2c','#5a6b7a','#b5523b','#4b7bd0','#8a9a2b','#9b4f2f','#6b4fa0','#8a8a8a'];
+const FREQ={w:'Her hafta',m:'Her ay',y:'Her yıl'};
+const KIND={nakit:'Nakit',banka:'Banka hesabı',kart:'Kredi kartı',diger:'Diğer'};
+function parseAmt(s){s=String(s||'').trim().replace(/\s|₺|tl/gi,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return Math.round(parseFloat(s)*100)/100}
+const DEF_OUT=['Market','Fatura','Kira & Aidat','Ulaşım & Yakıt','Yeme-İçme','Sağlık','Eğitim','Giyim','Ev & Eşya','Çocuk','Eğlence','Abonelik','Kredi & Taksit','Bağış','Diğer'];
+const DEF_IN=['Maaş','Özel ders','Ek gelir','Kira geliri','Diğer gelir'];
+function defState(){return{v:1,startDay:1,cats:[...DEF_OUT.map((n,i)=>({id:'c'+i,n,t:'out',c:PAL[i%PAL.length]})),...DEF_IN.map((n,i)=>({id:'i'+i,n,t:'in',c:PAL[(i+1)%PAL.length]}))],accs:[{id:'a0',n:'Nakit',k:'nakit',open:0},{id:'a1',n:'Banka hesabı',k:'banka',open:0},{id:'a2',n:'Kredi kartı',k:'kart',open:0}],budgets:{},rules:[],debts:[],goals:[],mmap:{}}}
+let D={state:defState(),tx:{}};
+let C=null,db=null,col=null,local=false,loaded=false,sampleFn=null,dlFn=null;
+let view='ozet',pending=false,cur=null,flushT=null,ro=null,trend=[];
+const dirty=new Set(),inflight={};
+function fixState(){const s=D.state,d=defState();for(const k of Object.keys(d))if(s[k]==null)s[k]=d[k];if(!Array.isArray(s.cats)||!s.cats.length)s.cats=d.cats;if(!Array.isArray(s.accs)||!s.accs.length)s.accs=d.accs;s.startDay=Math.min(28,Math.max(1,+s.startDay||1))}
+const cats=t=>D.state.cats.filter(c=>c.t===t);
+const catById=id=>D.state.cats.find(c=>c.id===id);
+const catName=id=>(catById(id)||{n:'Diğer'}).n;
+const accName=id=>(D.state.accs.find(a=>a.id===id)||{n:'—'}).n;
+function otherCat(t){const L=cats(t);return(L.find(c=>/diğer/i.test(c.n))||L[L.length-1]||{}).id}
+function catIdByName(n,t){const L=cats(t),q=n.toLocaleLowerCase('tr').trim();if(!q)return otherCat(t);const e=L.find(c=>c.n.toLocaleLowerCase('tr')===q)||L.find(c=>c.n.toLocaleLowerCase('tr').includes(q)||q.includes(c.n.toLocaleLowerCase('tr')));return e?e.id:otherCat(t)}
+const normKey=d=>String(d||'').toLocaleLowerCase('tr').replace(/[^a-zçğıöşü ]/g,' ').split(/\s+/).filter(w=>w.length>2).slice(0,2).join(' ');
+/* storage */
+function bodyOf(k){return k==='state'?D.state:{items:D.tx[k.slice(3)]||[]}}
+function markDirty(k){dirty.add(k);clearTimeout(flushT);flushT=setTimeout(flush,350)}
+async function flush(){
+ if(local){try{localStorage.setItem('evbutce',JSON.stringify(D))}catch(e){}dirty.clear();return}
+ if(!col)return;
+ for(const k of[...dirty]){if(inflight[k])continue;dirty.delete(k);inflight[k]=true;setSync('Kaydediliyor…');
+  try{await col.doc(k).set(JSON.parse(JSON.stringify(bodyOf(k))))}
+  catch(e){if(e&&e.code==='quota_exceeded')toast('Depolama alanı doldu; eski kayıtları silmen gerekiyor.');else if(!e||e.code==='unavailable')dirty.add(k);else if(e.code==='invalid_argument'||e.code==='revoked'){goLocal();return}else setSync('Kaydedilemedi')}
+  finally{inflight[k]=false}}
+ if(dirty.size)flushT=setTimeout(flush,1500);else setSync('Kaydedildi')}
+let unsub=null;
+function goLocal(){if(local)return;local=true;col=null;unsub&&unsub();dirty.clear();try{localStorage.setItem('evbutce',JSON.stringify(D))}catch(e){}setSync('Bu cihazda');render()}
+function setSync(t){$('#sync').textContent=t}
+let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2600)}
+/* transactions */
+const allTx=()=>Object.values(D.tx).flat();
+function addTx(x,r=true){x.id=x.id||uid();const k=x.date.slice(0,7);(D.tx[k]=D.tx[k]||[]).push(x);markDirty('tx-'+k);if(r)render()}
+function delTx(id){for(const k in D.tx){const i=D.tx[k].findIndex(x=>x.id===id);if(i>=0){D.tx[k].splice(i,1);markDirty('tx-'+k);return}}}
+const findTx=id=>allTx().find(x=>x.id===id);
+const sumT=(L,t)=>L.reduce((s,x)=>s+(t&&x.type!==t?0:x.amt),0);
+/* periods */
+function periodOf(ds){const s=D.state.startDay||1,d=parseD(ds);let y=d.getFullYear(),m=d.getMonth();if(d.getDate()<s){m--;if(m<0){m=11;y--}}return{y,m}}
+function pRange(p){const s=D.state.startDay||1,a=new Date(p.y,p.m,s),b=new Date(p.y,p.m+1,s);b.setDate(b.getDate()-1);return[ymd(a),ymd(b)]}
+function pShift(p,k){let m=p.m+k,y=p.y;while(m<0){m+=12;y--}while(m>11){m-=12;y++}return{y,m}}
+const pLabel=p=>MONL[p.m]+' '+p.y;
+function txIn(p){const[a,b]=pRange(p);return allTx().filter(x=>x.date>=a&&x.date<=b)}
+function perCtl(){const[a,b]=pRange(cur);return`<div class="per"><button class="ib" data-act="pp" aria-label="Önceki dönem">‹</button><div><b>${pLabel(cur)}</b><small>${fmtD(a)} – ${fmtD(b)}</small></div><button class="ib" data-act="pn" aria-label="Sonraki dönem">›</button></div>`}
+/* recurring */
+function advR(r){const d=parseD(r.next);if(r.f==='w')d.setDate(d.getDate()+7);else if(r.f==='y')d.setFullYear(d.getFullYear()+1);else{d.setDate(1);d.setMonth(d.getMonth()+1);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(r.day||1,last))}return ymd(d)}
+function postRules(){const t=today();let n=0,ch=false;const all=allTx();
+ for(const r of D.state.rules){if(r.off)continue;let g=0;while(r.next<=t&&g++<60){if(!all.some(x=>x.rid===r.id&&x.date===r.next)){addTx({type:r.type,amt:r.amt,cat:r.cat,acc:r.acc,date:r.next,desc:r.n,src:'rule',rid:r.id},false);n++}r.next=advR(r);ch=true}}
+ if(ch)markDirty('state');if(n)toast(n+' düzenli işlem otomatik eklendi')}
+/* render */
+function render(){const a=document.activeElement;
+ if(a&&a.closest&&a.closest('main')&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'){pending=true;return}
+ pending=false;
+ ({ozet:rOzet,hareketler:rHar,ekstre:rEks,planla:rPlan,ayarlar:rAyar}[view]||rOzet)()}
+function go(v){if(!['ozet','hareketler','ekstre','planla','ayarlar'].includes(v))v='ozet';view=v;
+ for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-'+v;
+ for(const b of document.querySelectorAll('.bnav button'))b.classList.toggle('on',b.dataset.go===v);
+ if(location.hash!=='#'+v){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}}
+ pending=false;render();window.scrollTo(0,0)}
+function spendBy(L){const by={};L.forEach(x=>{if(x.type==='out')by[x.cat]=(by[x.cat]||0)+x.amt});return by}
+function catBars(by,tot,showBud){const B=D.state.budgets;const ids=Object.keys(by).sort((a,b)=>by[b]-by[a]);
+ return ids.map(id=>{const c=catById(id)||{n:'Diğer',c:'#888'},v=by[id],lim=+B[id]||0,pc=lim?v/lim:0;
+  return`<div class="crow"><span class="cn"><i class="dot" style="background:${safeC(c.c)}"></i>${esc(c.n)}</span><span class="bar"><i style="width:${tot?Math.max(2,v/tot*100):0}%;background:${safeC(c.c)}"></i></span><span class="cv">${m0(v)}</span>${showBud&&lim?`<small style="color:${pc>=1?'var(--red)':pc>=.8?'var(--amber)':'var(--mute)'}">Bütçe ${m0(lim)} · %${Math.round(pc*100)} kullanıldı</small>`:''}</div>`}).join('')}
+function upcoming(){const t=today(),lim=ymd(new Date(Date.now()+14*864e5)),L=[];
+ D.state.rules.filter(r=>!r.off&&r.next<=lim).forEach(r=>L.push({d:r.next,n:r.n,a:r.amt,t:r.type,k:FREQ[r.f]}));
+ D.state.debts.filter(x=>!x.paid&&x.due&&x.due<=lim).forEach(x=>L.push({d:x.due,n:x.who,a:x.amt,t:x.dir==='borc'?'out':'in',k:(x.dir==='borc'?'Borç ödemesi':'Alacak')+(x.due<t?' · gecikti':'')}));
+ return L.sort((a,b)=>a.d.localeCompare(b.d))}
+let aiText='',aiKey='',aiCtl=null;
+function rOzet(){const el=$('#v-ozet');const tx=txIn(cur),inc=sumT(tx,'in'),out=sumT(tx,'out'),net=inc-out;
+ const[a,b]=pRange(cur),t=today(),isCur=t>=a&&t<=b;const by=spendBy(tx),B=D.state.budgets;
+ const tb=Object.values(B).reduce((s,v)=>s+(+v||0),0);const left=isCur?Math.round((parseD(b)-parseD(t))/864e5)+1:0;
+ const pct=tb?out/tb:0;
+ let bud=tb?`<span class="lbl">Bütçe: ${m0(out)} / ${m0(tb)}</span><div class="meter"><i style="width:${Math.min(100,pct*100)}%;background:${pct>=1?'var(--red)':pct>=.8?'var(--amber)':'var(--slate)'}"></i></div><span class="small">${pct>=1?`Toplam bütçe ${m0(out-tb)} aşıldı.`:isCur?`Kalan bütçe ${m0(tb-out)} · ${left} gün için <b>günde ${m0((tb-out)/left)}</b> harcayabilirsin.`:`Bütçenin %${Math.round(pct*100)}'i kullanıldı.`}</span>`:`<span class="small mute">Kategori bütçesi koyarsan burada günlük harcama hakkın görünür. <button class="btn sm ghost" data-go="planla">Bütçe koy</button></span>`;
+ const alerts=Object.keys(B).filter(id=>+B[id]>0&&(by[id]||0)>=.8*B[id]).map(id=>{const r=(by[id]||0)/B[id];return`<div class="alert ${r>=1?'':'warn'}"><b>${esc(catName(id))}</b>: ${r>=1?`limit ${m0(by[id]-B[id])} aşıldı`:`limitin %${Math.round(r*100)}'ine ulaşıldı`} (${m0(by[id])} / ${m0(B[id])})</div>`}).join('');
+ trend=[];for(let k=-5;k<=0;k++){const p=pShift(cur,k),L=txIn(p);trend.push({l:MON[p.m],inc:sumT(L,'in'),out:sumT(L,'out')})}
+ const up=upcoming(),top=tx.filter(x=>x.type==='out').sort((x,y)=>y.amt-x.amt).slice(0,5);
+ const none=!allTx().length;
+ el.innerHTML=`<div class="band">${perCtl()}
+ <div class="hero"><div class="big"><span class="lbl">Bu dönem elde kalan</span><strong class="num ${net<0?'out':''}">${m0(net)}</strong><span class="small mute">Gelir eksi gider</span></div>
+ <div class="kvs"><div class="kv"><span>Gelir</span><b class="in">${m0(inc)}</b></div><div class="kv"><span>Gider</span><b class="out">${m0(out)}</b></div><div class="kv"><span>İşlem</span><b>${tx.length}</b></div><div class="kv"><span>Günlük ort. gider</span><b>${m0(out/Math.max(1,isCur?Math.round((parseD(t)-parseD(a))/864e5)+1:Math.round((parseD(b)-parseD(a))/864e5)+1))}</b></div></div>
+ <div class="budg">${bud}</div></div>${alerts}
+ ${none?`<div class="welcome"><h3>Başlayalım</h3><p>Gelir ve giderlerini ekle; özet, bütçe ve grafikler kendiliğinden oluşur. Veriler yalnızca bu cihazın tarayıcısında saklanır.</p><div class="acts"><button class="btn pri" data-act="add">İlk işlemi ekle</button><button class="btn" data-go="ekstre">Ekstre yükle (yapay zekâ)</button><button class="btn ghost" data-go="ayarlar">Yedekten geri yükle</button></div></div>`:''}
+ <div class="grid2"><div class="blk"><div class="bh"><h3>Gider dağılımı</h3><span class="small mute">${Object.keys(by).length} kategori</span></div>${out?catBars(by,out,true):'<p class="empty">Bu dönemde gider yok.</p>'}</div>
+ <div class="blk"><div class="bh"><h3>Son 6 dönem</h3><span class="leg"><span><i style="background:var(--slate)"></i>Gelir</span><span><i style="background:var(--red)"></i>Gider</span></span></div><div class="fig"><svg id="trend" role="img" aria-label="Son 6 dönemin gelir ve gider grafiği"></svg></div></div></div>
+ <div class="grid2"><div class="blk"><h3>Yaklaşan ödemeler (14 gün)</h3>${up.length?`<ul class="lst">${up.map(u=>`<li><span class="tm"><b>${esc(u.n)}</b><small>${fmtD(u.d)} · ${esc(u.k)}</small></span><span class="ta ${u.t}">${m2(u.a)}</span></li>`).join('')}</ul>`:'<p class="empty">Yaklaşan düzenli ödeme ya da vadesi gelen borç yok.</p>'}</div>
+ <div class="blk"><h3>En büyük harcamalar</h3>${top.length?`<ul class="lst tx">${top.map(txRow).join('')}</ul>`:'<p class="empty">Henüz harcama yok.</p>'}</div></div>
+ <div class="blk"><div class="bh"><h3>Yapay zekâ yorumlasın</h3>${sampleFn?`<span class="rb"><button class="btn sm" data-act="ai" ${tx.length?'':'disabled'}>Bu dönemi analiz et</button>${aiCtl?'<button class="btn sm ghost" data-act="aistop">Durdur</button>':''}</span>`:''}</div>
+ ${sampleFn?`<p class="small mute">${esc(aiName())} harcamalarını önceki aylarla karşılaştırır, aşımları ve tasarruf fırsatlarını rakamlarla söyler.</p>${aiKey===pLabel(cur)&&aiText?`<div id="aiout"></div>`:''}`:'<p class="empty">İstersen Claude, ChatGPT, Gemini gibi bir yapay zekâyı kendi API anahtarınla bağlayıp harcamalarını yorumlatabilirsin. <button class="btn sm" data-go="ayarlar">Bağla</button></p>'}</div></div>`;
+ const o=$('#aiout');if(o)o.textContent=aiText;
+ ro&&ro.disconnect();const s=$('#trend');if(s){ro=new ResizeObserver(drawTrend);ro.observe(s)}}
+function drawTrend(){const s=$('#trend');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const pl=6,pr=6,pt=22,pb=26,max=Math.max(1,...trend.flatMap(d=>[d.inc,d.out])),gw=(W-pl-pr)/trend.length,bw=Math.min(24,gw/3),ih=H-pt-pb;let h='';
+ trend.forEach((d,i)=>{const x=pl+gw*i+gw/2,hi=ih*d.inc/max,ho=ih*d.out/max,last=i===trend.length-1;
+  h+=`<rect x="${x-bw-1}" y="${H-pb-hi}" width="${bw}" height="${Math.max(0,hi)}" rx="2" style="fill:var(--slate)"><title>${esc(d.l)} gelir ${esc(m0(d.inc))}</title></rect><rect x="${x+1}" y="${H-pb-ho}" width="${bw}" height="${Math.max(0,ho)}" rx="2" style="fill:var(--red)"><title>${esc(d.l)} gider ${esc(m0(d.out))}</title></rect><text x="${x}" y="${H-7}" text-anchor="middle" font-size="12" style="fill:${last?'var(--ink)':'var(--mute)'};font-weight:${last?600:400}">${esc(d.l)}</text>`});
+ h+=`<line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" style="stroke:var(--line)"/><text x="${pl}" y="12" font-size="12" style="fill:var(--mute)">en yüksek ${esc(m0(max))}</text>`;s.innerHTML=h}
+function txRow(x){const c=catById(x.cat)||{n:'Diğer',c:'#888'};return`<li><button class="txr" data-act="edit" data-id="${esc(x.id)}"><i class="dot" style="background:${safeC(c.c)}"></i><span class="tm"><b>${esc(x.desc||c.n)}</b><small>${esc(c.n)} · ${esc(accName(x.acc))}${x.src==='pdf'?' · ekstre':x.src==='rule'?' · düzenli':''}</small></span><span class="ta ${x.type}">${x.type==='in'?'+':'−'}${m2(x.amt)}</span></button></li>`}
+/* hareketler */
+let fq='',ft='',fc='',fall=false;
+function rHar(){const el=$('#v-hareketler');
+ if(!el.dataset.b){el.dataset.b=1;el.innerHTML=`<div class="band"><div class="bh"><h2>Hareketler</h2><div id="hper"></div></div><div class="filters"><input id="fq" type="search" placeholder="Ara: market, fatura, Migros…" aria-label="Ara"><div class="seg sm" id="ft"><button data-v="" class="on">Tümü</button><button data-v="out">Gider</button><button data-v="in">Gelir</button></div><select id="fc" aria-label="Kategori"></select><label class="tog"><input type="checkbox" id="fall"> Tüm dönemler</label></div><div class="hsum" id="hsum"></div><div id="hlist"></div></div>`;
+  $('#fq').addEventListener('input',e=>{fq=e.target.value;hList()});
+  $('#ft').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ft=b.dataset.v;for(const x of $('#ft').children)x.classList.toggle('on',x===b);hList()});
+  $('#fc').addEventListener('change',e=>{fc=e.target.value;hList()});
+  $('#fall').addEventListener('change',e=>{fall=e.target.checked;hList()})}
+ $('#fc').innerHTML='<option value="">Tüm kategoriler</option>'+D.state.cats.map(c=>`<option value="${esc(c.id)}"${c.id===fc?' selected':''}>${esc(c.n)}</option>`).join('');
+ hList()}
+function hList(){$('#hper').innerHTML=fall?'':perCtl();let L=fall?allTx():txIn(cur);const q=fq.toLocaleLowerCase('tr').trim();
+ if(ft)L=L.filter(x=>x.type===ft);if(fc)L=L.filter(x=>x.cat===fc);
+ if(q)L=L.filter(x=>((x.desc||'')+' '+catName(x.cat)+' '+accName(x.acc)).toLocaleLowerCase('tr').includes(q));
+ L.sort((a,b)=>b.date.localeCompare(a.date));
+ $('#hsum').innerHTML=`<span>${L.length} işlem</span><span class="in">Gelir ${m2(sumT(L,'in'))}</span><span class="out">Gider ${m2(sumT(L,'out'))}</span>`;
+ if(!L.length){$('#hlist').innerHTML='<p class="empty">Bu filtreye uyan işlem yok.</p>';return}
+ const g={};L.slice(0,600).forEach(x=>(g[x.date]=g[x.date]||[]).push(x));
+ $('#hlist').innerHTML=Object.keys(g).map(d=>{const dd=parseD(d);return`<div class="dayh"><span>${dd.getDate()} ${MONL[dd.getMonth()]} ${dd.getFullYear()}</span><span>${sumT(g[d],'out')?'−'+m2(sumT(g[d],'out')):''}</span></div><ul class="lst tx">${g[d].map(txRow).join('')}</ul>`}).join('')+(L.length>600?'<p class="small mute">İlk 600 işlem gösteriliyor; aramayı daralt.</p>':'')}
+/* ekstre */
+let rev=[],eCtl=null,eBusy=false,lastFile=null;
+function rEks(){const el=$('#v-ekstre');
+ if(!el.dataset.b){el.dataset.b=1;el.innerHTML=`<div class="band"><h2>Ekstreyi yükle, gerisini yapay zekâ ayırsın</h2>
+ <p class="mute">Kredi kartı ya da banka hesap ekstresinin PDF'ini seç. Taranmış PDF veya ekran görüntüsü de olur. Harcamalar okunur, kategorilere ayrılır; eklemeden önce kontrol edip düzeltebilirsin. Dosyanın metni ya da görüntüsü bağladığın yapay zekâ servisine gönderilir.</p><p id="eai" class="small"></p>
+ <div class="steps"><div><b>1.</b> PDF'i seç</div><div><b>2.</b> Yapay zekâ tarih, işyeri ve tutarları çıkarıp kategorilere ayırır</div><div><b>3.</b> Kontrol et, düzelt, ekle. Düzelttiğin eşleşmeleri bir sonraki ekstrede hatırlar.</div></div>
+ <label class="fld"><span>Hangi hesaba eklensin?</span><select id="eacc"></select></label>
+ <label class="drop" id="edrop"><input type="file" id="ef" accept="application/pdf,.pdf,image/*"><svg viewBox="0 0 48 48"><path d="M12 4h17l9 9v31H12z"/><path d="M28 4v10h10M18 26h14M18 33h10"/></svg><b>Ekstre PDF'ini seç</b><span class="small mute">ya da dosyayı buraya sürükle</span></label>
+ <details style="margin-top:12px"><summary>Ya da ekstre metnini yapıştır</summary><textarea id="etext" placeholder="İnternet şubesindeki hareket listesini kopyalayıp buraya yapıştır"></textarea><div class="acts"><button class="btn" data-act="etext">Metni çözümle</button></div></details>
+ <div id="estat" role="status"></div><div id="erev"></div></div>`;
+  $('#ef').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)handleFile(f)});
+  const dz=$('#edrop');dz.addEventListener('dragover',e=>{e.preventDefault()});dz.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)handleFile(f)})}
+ const sel=$('#eacc'),v=sel.value||(D.state.accs.find(a=>a.k==='kart')||D.state.accs[0]).id;
+ sel.innerHTML=D.state.accs.map(a=>`<option value="${esc(a.id)}"${a.id===v?' selected':''}>${esc(a.n)}</option>`).join('');
+ $('#eai').innerHTML=sampleFn?`Bağlı servis: <b>${esc(aiName())}</b> · <button class="btn sm ghost" data-go="ayarlar">Değiştir</button>`:`<span class="out">Ekstre okumak için önce bir yapay zekâ servisi bağla (Claude, ChatGPT, Gemini…).</span> <button class="btn sm" data-go="ayarlar">Ayarlar'dan bağla</button>`}
+function setEst(h,bad,spin){const e=$('#estat');if(!e)return;e.className=bad?'bad':'';e.innerHTML=(spin?'<span class="spin"></span>':'')+h}
+function eBusySet(b){eBusy=b;$('#ef').disabled=b;$('#edrop').style.opacity=b?.5:1}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('PDF okuyucu yüklenemedi'));document.head.appendChild(s)})}
+async function getPdf(){if(window.pdfjsLib&&window.pdfjsWorker)return window.pdfjsLib;const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+ if(!window.pdfjsLib)await loadScript(base+'pdf.min.js');if(!window.pdfjsWorker)await loadScript(base+'pdf.worker.min.js');window.pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';return window.pdfjsLib}
+async function pdfText(buf,pw){const lib=await getPdf();const doc=await lib.getDocument({data:buf,password:pw||undefined,isEvalSupported:false}).promise;const out=[];
+ for(let i=1;i<=doc.numPages;i++){setEst(`PDF okunuyor… sayfa ${i}/${doc.numPages}`,false,true);const p=await doc.getPage(i),tc=await p.getTextContent(),rows=new Map();
+  for(const it of tc.items){if(!it.str||!it.str.trim())continue;const y=Math.round(it.transform[5]/3);const r=rows.get(y)||[];r.push([it.transform[4],it.str]);rows.set(y,r)}
+  out.push('--- Sayfa '+i+' ---');[...rows.keys()].sort((a,b)=>b-a).forEach(y=>out.push(rows.get(y).sort((a,b)=>a[0]-b[0]).map(r=>r[1]).join('  ')))}
+ return{doc,text:out.join('\n')}}
+async function pdfImages(doc,max){const L=[];for(let i=1;i<=Math.min(doc.numPages,max);i++){setEst(`Taranmış sayfa görüntüye çevriliyor… ${i}`,false,true);const p=await doc.getPage(i),vp=p.getViewport({scale:1.7}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;L.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.85)))}return L}
+async function handleFile(f,pw){if(eBusy)return;if(!sampleFn){setEst('Ekstre okuma için önce Ayarlar\'dan bir yapay zekâ servisi bağla.',true);return}
+ lastFile=f;rev=[];$('#erev').innerHTML='';eBusySet(true);
+ try{let text='',images=null;
+  if(/^image\//.test(f.type)){const lim=await sampleFn.limits().catch(()=>null);if(!lim||!lim.images){eBusySet(false);setEst('Bu görünümde görüntü gönderilemiyor; PDF dene.',true);return}images=[f]}
+  else{setEst('PDF okuyucu hazırlanıyor…',false,true);const buf=new Uint8Array(await f.arrayBuffer());let r;
+   try{r=await pdfText(buf,pw)}catch(e){if(e&&e.name==='PasswordException'){eBusySet(false);askPw(pw);return}throw e}
+   text=r.text;if(text.replace(/---\s*Sayfa\s*\d+\s*---|\s/g,'').length<120){const lim=await sampleFn.limits().catch(()=>null);
+    if(!lim||!lim.images){eBusySet(false);setEst('Bu PDF taranmış görüntü gibi, içinden metin çıkmadı. Bankadan metinli PDF ya da Excel indirmeyi dene.',true);return}
+    images=await pdfImages(r.doc,Math.min(lim.images.maxCount||5,6));text=''}}
+  await runParse(text,images)}
+ catch(e){eBusySet(false);setEst('Dosya okunamadı: '+esc(e&&e.message||'bilinmeyen hata'),true)}}
+function askPw(prev){setEst(`${prev?'Şifre yanlış. ':''}Bu PDF şifreli. Bankanın e-postada belirttiği şifreyi gir:<div class="acts"><input type="password" id="epw" autocomplete="off" style="max-width:220px"><button class="btn pri" data-act="epw">Aç</button></div>`,!!prev)}
+function chunks(t,n){if(t.length<=n)return[t];const parts=t.split(/(?=--- Sayfa \d+ ---)/),out=[];let c='';for(const p of parts){if(c&&(c+p).length>n){out.push(c);c=''}c+=p}if(c)out.push(c);return out.flatMap(x=>{const r=[];for(let i=0;i<x.length;i+=n)r.push(x.slice(i,i+n));return r})}
+function prompt(text,img){const outs=cats('out').map(c=>c.n).join(', '),ins=cats('in').map(c=>c.n).join(', ');
+ const hints=Object.entries(D.state.mmap).slice(-80).map(([k,v])=>k+' → '+catName(v)).join('\n');
+ return`Bir Türk banka veya kredi kartı ekstresindeki hesap hareketlerini çıkar ve kategorilere ayır.
+Kurallar:
+- Her hareket için tarih YYYY-MM-DD olsun. Yıl yazmıyorsa ekstre dönemine göre çıkar (bugün ${today()}).
+- Tutarlar Türk biçiminde olabilir (1.234,56). "amt" daima POZİTİF sayı olsun (ör. 1234.56).
+- "type": harcama veya para çıkışı "out"; maaş, iade, para girişi "in"; kredi kartı borç ödemesi, kendi hesapları arası virman/transfer "transfer".
+- Önceki dönem borcu, dönem borcu toplamı, asgari ödeme, limit, kullanılabilir limit, puan/bonus özeti, faiz oranı tablosu gibi satırlar işlem DEĞİLDİR, alma.
+- Taksitli işlemde yalnızca bu ekstreye yansıyan taksit tutarını al ve "desc" sonuna taksit bilgisini ekle (ör. "Teknosa 2/6").
+- "desc": işyeri veya açıklama, kısa ve okunur; kart numarası, referans kodu, şehir gibi gereksizleri at.
+- "cat": gider için şunlardan birini AYNEN yaz: ${outs}. Gelir için: ${ins}. Transferde "Diğer". Emin değilsen "Diğer".
+${hints?'Kullanıcının daha önce düzelttiği eşleşmeler, bunlara uy:\n'+hints+'\n':''}Yalnızca bir JSON dizisi döndür, başka hiçbir şey yazma. Örnek:
+[{"date":"2026-11-03","desc":"Migros","amt":412.5,"type":"out","cat":"Market"}]
+
+EKSTRE:
+${img?'(Ekteki görüntülerde.)':text}`}
+function errMsg(e){if(e&&e.code==='api')return'Servis hata verdi: '+(e.message||'bilinmeyen hata');return({cancelled:'Durduruldu.',auth:'API anahtarı geçersiz ya da bu modele yetkin yok. Ayarlar\'dan kontrol et.',network:'Servise ulaşılamadı. İnternet bağlantını ve (OpenAI uyumlu serviste) adresi kontrol et.',rate_limited:'Şu an çok fazla istek var ya da kullanım sınırına ulaşıldı; biraz sonra tekrar dene.',invalid_json:'Yapay zekânın yanıtı okunamadı, tekrar dene ya da daha güçlü bir model seç.',prompt_too_large:'Ekstre çok uzun; daha kısa bir dönemi dene.',image_rejected:'Görüntü kabul edilmedi; başka bir dosya dene.',refused:'Bu içerik işlenemedi.',session_expired:'Oturum süresi doldu; yeniden giriş yap.'})[e&&e.code]||'Bir sorun oldu, tekrar dene.'}
+async function runParse(text,images){eCtl=new AbortController();const parts=images?['']:chunks(text,45000);let all=[];
+ try{for(let i=0;i<parts.length;i++){const head=parts.length>1?`(bölüm ${i+1}/${parts.length}) `:'';
+   setEst(`Yapay zekâ harcamaları ayırıyor ${head}— 20-60 saniye sürebilir <button class="btn sm ghost" data-act="estop">Durdur</button>`,false,true);
+   const opts={signal:eCtl.signal,modelTier:'default',onText:({text})=>{const n=(text.match(/"amt"/g)||[]).length;if(n)setEst(`Yapay zekâ harcamaları ayırıyor ${head}— ${all.length+n} işlem bulundu <button class="btn sm ghost" data-act="estop">Durdur</button>`,false,true)}};
+   if(images)opts.images=images;
+   const r=await sampleFn.json(prompt(parts[i],!!images),opts);if(Array.isArray(r))all=all.concat(r)}}
+ catch(e){eCtl=null;eBusySet(false);setEst(esc(errMsg(e))+(e&&e.code!=='cancelled'&&e.code!=='not_granted'?' <button class="btn sm" data-act="eretry">Tekrar dene</button>':''),e&&e.code!=='cancelled');return}
+ eCtl=null;eBusySet(false);rev=normalize(all);
+ if(!rev.length){setEst('Ekstrede işlem bulunamadı. Başka bir dosya dene.',true);return}
+ setEst('');paintRev()}
+function normalize(arr){const all=allTx(),out=[];
+ for(const r of arr){if(!r||typeof r!=='object')continue;const date=String(r.date||''),amt=Math.round(Math.abs(Number(r.amt))*100)/100;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!(amt>0))continue;const type=['in','out','transfer'].includes(r.type)?r.type:'out';
+  const desc=String(r.desc||'').slice(0,80),ct=type==='in'?'in':'out';let cat=catIdByName(String(r.cat||''),ct);
+  const k=normKey(desc),mc=k&&D.state.mmap[k];if(mc&&catById(mc)&&catById(mc).t===ct)cat=mc;
+  const dup=all.some(x=>x.date===date&&Math.abs(x.amt-amt)<.005&&x.type===ct);
+  out.push({date,amt,type,desc,cat,dup,sel:!dup&&type!=='transfer',touched:false})}
+ return out.sort((a,b)=>a.date.localeCompare(b.date))}
+function catOpts(t,sel){return cats(t).map(c=>`<option value="${esc(c.id)}"${c.id===sel?' selected':''}>${esc(c.n)}</option>`).join('')}
+function paintRev(){const el=$('#erev');const s=rev.filter(r=>r.sel&&r.type!=='transfer'),o=s.filter(r=>r.type==='out'),i=s.filter(r=>r.type==='in'),dupN=rev.filter(r=>r.dup).length;
+ const by=spendBy(o),tot=sumT(o);
+ el.innerHTML=`<div class="blk"><h3>${rev.length} işlem bulundu</h3><p class="mute">${s.length} seçili · <span class="out">Gider ${m2(tot)}</span> · <span class="in">Gelir ${m2(sumT(i))}</span>${dupN?` · ${dupN} tanesi zaten kayıtlı görünüyor, seçilmedi`:''}</p>
+ ${tot?`<div>${catBars(by,tot,false)}</div>`:''}
+ <div class="acts sticky"><button class="btn pri" data-act="rimport" ${s.length?'':'disabled'}>Seçilenleri ekle (${s.length})</button><button class="btn ghost" data-act="rall">Tümünü seç / bırak</button><button class="btn ghost" data-act="rcancel">Vazgeç</button></div>
+ <ul class="rlist">${rev.map((r,k)=>`<li class="rrow ${r.sel?'':'off'}"><label class="ck"><input type="checkbox" data-ri="${k}" ${r.sel?'checked':''} aria-label="Seç"></label><div><b>${esc(r.desc||'—')}</b><small>${fmtD(r.date)} ${parseD(r.date).getFullYear()}${r.dup?' · <em>zaten var</em>':''}</small><div class="rsel"><select data-rt="${k}" aria-label="Tür"><option value="out"${r.type==='out'?' selected':''}>Gider</option><option value="in"${r.type==='in'?' selected':''}>Gelir</option><option value="transfer"${r.type==='transfer'?' selected':''}>Hariç tut</option></select><select data-rc="${k}" aria-label="Kategori" ${r.type==='transfer'?'disabled':''}>${catOpts(r.type==='in'?'in':'out',r.cat)}</select></div></div><span class="ramt ${r.type}">${m2(r.amt)}</span></li>`).join('')}</ul></div>`}
+function importRev(){const acc=$('#eacc').value;let n=0,last='';
+ for(const r of rev){if(!r.sel||r.type==='transfer')continue;addTx({type:r.type,amt:r.amt,cat:r.cat,acc,date:r.date,desc:r.desc,src:'pdf'},false);n++;if(r.date>last)last=r.date;if(r.touched){const k=normKey(r.desc);if(k){delete D.state.mmap[k];D.state.mmap[k]=r.cat}}}
+ const ks=Object.keys(D.state.mmap);if(ks.length>300)ks.slice(0,ks.length-300).forEach(k=>delete D.state.mmap[k]);
+ markDirty('state');rev=[];$('#erev').innerHTML='';setEst('');toast(n+' işlem eklendi');if(last)cur=periodOf(last);go('ozet')}
+/* AI insight */
+async function runAI(){if(!sampleFn||aiCtl)return;const tx=txIn(cur);const by=spendBy(tx),B=D.state.budgets;
+ const prev=[1,2,3].map(k=>{const p=pShift(cur,-k),L=txIn(p),b=spendBy(L);return{donem:pLabel(p),gelir:Math.round(sumT(L,'in')),gider:Math.round(sumT(L,'out')),kategoriler:Object.fromEntries(Object.entries(b).sort((x,y)=>y[1]-x[1]).slice(0,8).map(([k,v])=>[catName(k),Math.round(v)]))}});
+ const data={donem:pLabel(cur),gelir:Math.round(sumT(tx,'in')),gider:Math.round(sumT(tx,'out')),kategoriler:Object.fromEntries(Object.entries(by).sort((x,y)=>y[1]-x[1]).map(([k,v])=>[catName(k),{harcanan:Math.round(v),butce:+B[k]||null}])),en_buyuk_harcamalar:tx.filter(x=>x.type==='out').sort((a,b)=>b.amt-a.amt).slice(0,8).map(x=>({tarih:x.date,aciklama:x.desc||catName(x.cat),tutar:x.amt})),onceki_donemler:prev,yaklasan:upcoming().map(u=>({tarih:u.d,ad:u.n,tutar:u.a}))};
+ const p=`Bir ailenin ev bütçesi verisi aşağıda (tutarlar TL). Türkçe, samimi ama net yaz. En fazla 6 madde: bu dönem en çok nereye harcandı, önceki dönemlere göre ne arttı/azaldı, bütçe aşımları ve riskleri, yaklaşan ödemeler, rakamlı ve uygulanabilir 2-3 tasarruf önerisi. Veride olmayan bir şeyi uydurma. Her maddeye "• " ile başla, başlık ve markdown kullanma.\n\n${JSON.stringify(data)}`;
+ aiCtl=new AbortController();aiKey=pLabel(cur);aiText='Düşünüyor…';render();
+ try{const r=await sampleFn(p,{signal:aiCtl.signal,onText:({text})=>{aiText=text;const o=$('#aiout');if(o)o.textContent=text}});aiText=r.text}
+ catch(e){aiText=e&&e.text?e.text+'\n\n('+errMsg(e)+')':errMsg(e)}
+ aiCtl=null;render()}
+/* planla */
+function rPlan(){const el=$('#v-planla'),tx=txIn(cur),by=spendBy(tx),B=D.state.budgets,s=D.state,t=today();
+ const debts=[...s.debts].sort((a,b)=>(a.paid-b.paid)||String(a.due||'9').localeCompare(String(b.due||'9')));
+ const borc=s.debts.filter(d=>!d.paid&&d.dir==='borc').reduce((a,d)=>a+d.amt,0),alacak=s.debts.filter(d=>!d.paid&&d.dir==='alacak').reduce((a,d)=>a+d.amt,0);
+ el.innerHTML=`<div class="band"><h2>Planla</h2><p class="mute">Bütçe limitleri, düzenli ödemeler, borç-alacak ve birikim hedefleri.</p>
+ <div class="blk"><div class="bh"><h3>Aylık bütçe limitleri</h3><span class="small mute">${pLabel(cur)} harcamasıyla</span></div>
+ <ul class="budl">${cats('out').map(c=>{const sp=by[c.id]||0,lim=+B[c.id]||0,pc=lim?sp/lim:0;return`<li><i class="dot" style="background:${safeC(c.c)}"></i><span class="bn">${esc(c.n)}<small>${m0(sp)} harcandı${lim?` · %${Math.round(pc*100)}`:''}</small>${lim?`<span class="mini"><i style="width:${Math.min(100,pc*100)}%;background:${pc>=1?'var(--red)':pc>=.8?'var(--amber)':'var(--slate)'}"></i></span>`:''}</span><input class="bi" inputmode="decimal" data-bud="${esc(c.id)}" value="${lim?fmtIn(lim):''}" placeholder="Limit yok" aria-label="${esc(c.n)} aylık limiti"></li>`}).join('')}</ul>
+ <p class="small mute">Toplam aylık limit: <b>${m0(Object.values(B).reduce((a,v)=>a+(+v||0),0))}</b>. Limitin %80'ine gelince Özet'te uyarı çıkar.</p></div>
+ <div class="blk"><div class="bh"><h3>Düzenli ödemeler ve gelirler</h3><button class="btn sm" data-act="newrule">+ Ekle</button></div>
+ ${s.rules.length?`<ul class="lst">${s.rules.map(r=>`<li><span class="tm"><b>${esc(r.n)}</b><small>${FREQ[r.f]||''} · ${esc(catName(r.cat))} · ${r.off?'durduruldu':'sonraki '+fmtD(r.next)}</small></span><span class="ta ${r.type}">${m2(r.amt)}</span><span class="rb"><button class="btn sm ghost" data-act="ruletog" data-id="${esc(r.id)}">${r.off?'Devam':'Durdur'}</button><button class="btn sm ghost danger" data-act="ruledel" data-id="${esc(r.id)}" data-confirm>Sil</button></span></li>`).join('')}</ul>`:'<p class="empty">Kira, aidat, maaş, abonelik gibi düzenli tekrarlananları ekle; günü gelince otomatik kaydedilir.</p>'}</div>
+ <div class="blk"><div class="bh"><h3>Borç ve alacaklar</h3><button class="btn sm" data-act="newdebt">+ Ekle</button></div>
+ <div class="two"><div class="kv"><span>Borçlarım</span><b class="out">${m0(borc)}</b></div><div class="kv"><span>Alacaklarım</span><b class="in">${m0(alacak)}</b></div></div>
+ ${debts.length?`<ul class="lst">${debts.map(d=>{const late=!d.paid&&d.due&&d.due<t;return`<li style="${d.paid?'opacity:.5':''}"><span class="tm"><b>${esc(d.who)}</b><small>${d.dir==='borc'?'Borcum':'Alacağım'}${d.due?' · vade '+fmtD(d.due):''}${late?' · <span class="out">gecikti</span>':''}${d.paid?' · ödendi':''}${d.note?' · '+esc(d.note):''}</small></span><span class="ta ${d.dir==='borc'?'out':'in'}">${m2(d.amt)}</span><span class="rb"><button class="btn sm ghost" data-act="debtpaid" data-id="${esc(d.id)}">${d.paid?'Geri al':'Ödendi'}</button><button class="btn sm ghost danger" data-act="debtdel" data-id="${esc(d.id)}" data-confirm>Sil</button></span></li>`}).join('')}</ul>`:'<p class="empty">Kime borçlusun, kim sana borçlu? Vade tarihi girersen yaklaşınca Özet\'te görünür.</p>'}</div>
+ <div class="blk"><div class="bh"><h3>Birikim hedefleri</h3><button class="btn sm" data-act="newgoal">+ Hedef</button></div>
+ ${s.goals.length?`<ul class="lst">${s.goals.map(g=>{const p=g.target?g.saved/g.target:0;return`<li><span class="tm"><b>${esc(g.n)}</b><small>${m0(g.saved)} / ${m0(g.target)} · %${Math.round(p*100)}</small><span class="mini"><i style="width:${Math.min(100,p*100)}%;background:var(--slate)"></i></span></span><span class="rb"><button class="btn sm" data-act="goaladd" data-id="${esc(g.id)}">+ Para</button><button class="btn sm ghost danger" data-act="goaldel" data-id="${esc(g.id)}" data-confirm>Sil</button></span></li>`}).join('')}</ul>`:'<p class="empty">Tatil, araba peşinatı, acil durum fonu gibi hedefler koy; biriktirdikçe ekle.</p>'}</div></div>`}
+/* ayarlar */
+function rAyar(){const el=$('#v-ayarlar'),s=D.state,all=allTx();
+ const bal=a=>(+a.open||0)+all.filter(x=>x.acc===a.id).reduce((t,x)=>t+(x.type==='in'?x.amt:-x.amt),0);
+ const chip=c=>`<button class="chip" data-act="editcat" data-id="${esc(c.id)}"><i class="dot" style="background:${safeC(c.c)}"></i>${esc(c.n)}</button>`;
+ el.innerHTML=`<div class="band"><h2>Ayarlar</h2>
+ <div class="blk"><div class="bh"><h3>Hesaplar</h3><button class="btn sm" data-act="newacc">+ Hesap</button></div><ul class="lst tx">${s.accs.map(a=>{const b=bal(a);return`<li><button class="txr" data-act="editacc" data-id="${esc(a.id)}"><span class="tm"><b>${esc(a.n)}</b><small>${esc(KIND[a.k]||'')}</small></span><span class="ta ${b<0?'out':'in'}">${m2(b)}</span></button></li>`}).join('')}</ul><p class="small mute">Bakiye = açılış bakiyesi + gelirler − giderler. Düzeltmek için hesaba dokun.</p></div>
+ <div class="blk"><div class="bh"><h3>Kategoriler</h3><button class="btn sm" data-act="newcat">+ Kategori</button></div><span class="lbl2">Gider</span><div class="chips">${cats('out').map(chip).join('')}</div><span class="lbl2">Gelir</span><div class="chips">${cats('in').map(chip).join('')}</div></div>
+ <div class="blk"><h3>Dönem başlangıç günü</h3><p class="mute">Maaşın her ayın 15'inde yatıyorsa 15 seç; özet ve bütçeler 15'ten 15'e hesaplanır.</p><select id="sday" style="max-width:200px">${Array.from({length:28},(_,i)=>`<option value="${i+1}"${s.startDay===i+1?' selected':''}>Her ayın ${i+1}'${[1,5,8,11,12,15,18,20,21,25,28].includes(i+1)?'i':'ı'}</option>`).join('')}</select></div>
+ <div class="blk"><h3>Yapay zekâ bağlantısı <span class="small mute">(isteğe bağlı)</span></h3><p class="mute">Ekstre PDF'i ve görsel okuma ile dönem yorumu için kendi API anahtarınla bir servis bağlayabilirsin. Anahtar yalnızca bu tarayıcıda saklanır, yedek dosyasına girmez ve sadece seçtiğin servise gönderilir.</p>
+ <label class="fld"><span>Servis</span><select id="aip"><option value="">Bağlı değil</option>${Object.entries(AIP).map(([k,v])=>`<option value="${k}"${AI.p===k?' selected':''}>${esc(v.n)}</option>`).join('')}</select></label>
+ <label class="fld" id="aiuw"><span>API adresi (base URL)</span><input id="aiu" placeholder="ör. https://openrouter.ai/api/v1 ya da http://localhost:11434/v1" value="${esc(AI.u||'')}"></label>
+ <label class="fld"><span>Model</span><input id="aim" autocomplete="off" value="${esc(AI.m||'')}"></label>
+ <label class="fld"><span>API anahtarı</span><input id="aik" type="password" autocomplete="off" value="${esc(AI.k||'')}" placeholder="sk-…"></label>
+ <p class="small mute" id="aihelp"></p><p class="err" id="aierr" style="color:var(--mute)"></p>
+ <div class="acts"><button class="btn pri" data-act="aisave">Kaydet</button><button class="btn" data-act="aitest">Bağlantıyı test et</button>${AI.p?'<button class="btn ghost danger" data-act="aidel" data-confirm>Bağlantıyı kaldır</button>':''}</div></div>
+ <div class="blk"><h3>Dışa aktar</h3><p class="mute">Tüm hareketleri Excel'de açılan CSV dosyası olarak al (${all.length} işlem).</p><div class="acts"><button class="btn" data-act="csvdl">CSV indir</button><button class="btn ghost" data-act="csvcp">Panoya kopyala</button></div></div>
+ <div class="blk"><h3>Yedekle ve taşı</h3><p class="mute">Veriler bu tarayıcıda saklanır. Yedek dosyasını indirip başka telefona/bilgisayara geri yükleyerek verilerini taşıyabilirsin.</p><div class="acts"><button class="btn" data-act="bkdl">Yedek indir</button><label class="btn ghost" style="display:inline-flex;align-items:center">Yedeği geri yükle<input type="file" id="bkf" accept=".json,application/json" hidden></label></div></div>
+ <p class="small mute" style="margin-top:22px">${local?'Veriler bu cihazdaki tarayıcıda saklanıyor; başka cihazda görünmez, sunucuya gönderilmez. Düzenli olarak yedek indirmeni öneririm.':'Veriler Claude hesabına bağlı saklanıyor; yalnızca sen görürsün ve telefondan ya da bilgisayardan aynı verilere ulaşırsın.'}</p></div>`;
+ aiForm();$('#aip').addEventListener('change',aiForm);
+ $('#sday').addEventListener('change',e=>{D.state.startDay=+e.target.value;cur=periodOf(today());markDirty('state');e.target.blur();render()})}
+function csv(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';return'﻿'+[['Tarih','Tür','Tutar','Kategori','Hesap','Açıklama'],...allTx().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,x.type==='in'?'Gelir':'Gider',fmtIn(x.amt),catName(x.cat),accName(x.acc),x.desc||''])].map(r=>r.map(q).join(';')).join('\r\n')}
+/* sheets */
+function openSheet(title,html,mount){$('#shTitle').textContent=title;const b=$('#shBody');b.innerHTML=html;$('#sheet').hidden=false;document.body.style.overflow='hidden';mount&&mount(b)}
+function closeSheet(){$('#sheet').hidden=true;document.body.style.overflow='';$('#shBody').innerHTML='';render()}
+const accOpts=sel=>D.state.accs.map(a=>`<option value="${esc(a.id)}"${a.id===sel?' selected':''}>${esc(a.n)}</option>`).join('');
+function segWire(el,v,cb){el.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);b.onclick=()=>{el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v)}})}
+function templates(t){const m=new Map();for(const x of allTx()){if(x.type!==t||!x.desc)continue;const k=x.desc.toLocaleLowerCase('tr')+'|'+x.cat,e=m.get(k)||{n:0,x};e.n++;if(x.date>=e.x.date)e.x=x;m.set(k,e)}return[...m.values()].filter(e=>e.n>=2).sort((a,b)=>b.n-a.n).slice(0,6).map(e=>e.x)}
+function openTx(x){const ed=!!x;const st={type:x?x.type:'out',cat:x?x.cat:''};
+ openSheet(ed?'İşlemi düzenle':'Yeni işlem',`<div class="seg" id="tt"><button data-v="out">Gider</button><button data-v="in">Gelir</button></div>
+ <label class="fld amt"><span>Tutar (₺)</span><input id="tamt" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${x?fmtIn(x.amt):''}"></label>
+ <div id="ttpl"></div><span class="lbl2">Kategori</span><div class="chips" id="tcats"></div>
+ <label class="fld"><span>Açıklama</span><input id="tdesc" maxlength="80" placeholder="ör. Migros, elektrik faturası" value="${esc(x?x.desc||'':'')}"></label>
+ <div class="row2"><label class="fld"><span>Tarih</span><input type="date" id="tdate" value="${x?x.date:today()}"></label><label class="fld"><span>Hesap</span><select id="tacc">${accOpts(x?x.acc:D.state.accs[0].id)}</select></label></div>
+ ${ed?'':'<label class="fld"><span>Tekrar</span><select id="trep"><option value="">Tekrarlama yok</option><option value="w">Her hafta</option><option value="m">Her ay</option><option value="y">Her yıl</option></select></label>'}
+ <p class="err" id="terr"></p><div class="acts"><button class="btn pri" id="tsave">Kaydet</button>${ed?'<button class="btn ghost danger" id="tdel" data-confirm>Sil</button>':''}</div>`,b=>{
+  const paint=()=>{if(!st.cat||(catById(st.cat)||{}).t!==st.type)st.cat=cats(st.type)[0].id;
+   b.querySelector('#tcats').innerHTML=cats(st.type).map(c=>`<button class="chip${c.id===st.cat?' on':''}" data-c="${esc(c.id)}"><i class="dot" style="background:${safeC(c.c)}"></i>${esc(c.n)}</button>`).join('');
+   const T=ed?[]:templates(st.type);b.querySelector('#ttpl').innerHTML=T.length?`<span class="lbl2">Sık kullanılanlar</span><div class="chips">${T.map((t,i)=>`<button class="chip" data-tp="${i}">${esc(t.desc)} · ${m0(t.amt)}</button>`).join('')}</div>`:'';
+   b.querySelectorAll('[data-tp]').forEach(e=>e.onclick=()=>{const t=T[+e.dataset.tp];b.querySelector('#tamt').value=fmtIn(t.amt);b.querySelector('#tdesc').value=t.desc;st.cat=t.cat;b.querySelector('#tacc').value=t.acc;paint()})};
+  segWire(b.querySelector('#tt'),st.type,v=>{st.type=v;paint()});
+  b.querySelector('#tcats').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){st.cat=c.dataset.c;paint()}});paint();
+  b.querySelector('#tsave').onclick=()=>{const amt=parseAmt(b.querySelector('#tamt').value),date=b.querySelector('#tdate').value;
+   if(!(amt>0)){b.querySelector('#terr').textContent='Geçerli bir tutar gir.';return}if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){b.querySelector('#terr').textContent='Tarih seç.';return}
+   const o={type:st.type,amt,cat:st.cat,acc:b.querySelector('#tacc').value,date,desc:b.querySelector('#tdesc').value.trim(),src:x?x.src||'manual':'manual'};
+   if(ed){if(x.rid)o.rid=x.rid;o.id=x.id;delTx(x.id);addTx(o,false)}else{addTx(o,false);const rep=b.querySelector('#trep').value;
+    if(rep){const r={id:uid(),n:o.desc||catName(o.cat),type:o.type,amt,cat:o.cat,acc:o.acc,f:rep,day:parseD(date).getDate(),next:date};r.next=advR(r);o.rid=r.id;D.state.rules.push(r);markDirty('state')}}
+   toast(ed?'Güncellendi':'Eklendi');closeSheet()};
+  const d=b.querySelector('#tdel');if(d)d.onclick=()=>{if(!arm(d))return;delTx(x.id);toast('Silindi');closeSheet()}})}
+function arm(btn){if(btn.dataset.armed==='1')return true;btn.dataset.armed='1';const o=btn.textContent;btn.textContent='Emin misin?';setTimeout(()=>{if(btn.isConnected){btn.dataset.armed='';btn.textContent=o}},3000);return false}
+function openRule(){const st={type:'out',cat:''};openSheet('Düzenli ödeme / gelir',`<div class="seg" id="rt"><button data-v="out">Ödeme</button><button data-v="in">Gelir</button></div>
+ <label class="fld"><span>Adı</span><input id="rn" maxlength="60" placeholder="ör. Kira, Netflix, Maaş"></label>
+ <label class="fld"><span>Tutar (₺)</span><input id="ra" inputmode="decimal" placeholder="0,00"></label>
+ <div class="row2"><label class="fld"><span>Kategori</span><select id="rc"></select></label><label class="fld"><span>Hesap</span><select id="racc">${accOpts(D.state.accs[0].id)}</select></label></div>
+ <div class="row2"><label class="fld"><span>Sıklık</span><select id="rf"><option value="m">Her ay</option><option value="w">Her hafta</option><option value="y">Her yıl</option></select></label><label class="fld"><span>İlk tarih</span><input type="date" id="rd" value="${today()}"></label></div>
+ <p class="small mute">Tarihi geldiğinde işlem kendiliğinden eklenir. Geçmiş bir tarih seçersen o tarihten bugüne kadarkiler de eklenir.</p><p class="err" id="rerr"></p><div class="acts"><button class="btn pri" id="rsave">Kaydet</button></div>`,b=>{
+  const pc=()=>{b.querySelector('#rc').innerHTML=catOpts(st.type)};segWire(b.querySelector('#rt'),'out',v=>{st.type=v;pc()});pc();
+  b.querySelector('#rsave').onclick=()=>{const n=b.querySelector('#rn').value.trim(),amt=parseAmt(b.querySelector('#ra').value),d=b.querySelector('#rd').value;
+   if(!n||!(amt>0)||!d){b.querySelector('#rerr').textContent='Ad, tutar ve tarih gerekli.';return}
+   D.state.rules.push({id:uid(),n,type:st.type,amt,cat:b.querySelector('#rc').value,acc:b.querySelector('#racc').value,f:b.querySelector('#rf').value,day:parseD(d).getDate(),next:d});markDirty('state');postRules();toast('Düzenli işlem eklendi');closeSheet()}})}
+function openDebt(){openSheet('Borç / alacak',`<div class="seg" id="dd"><button data-v="borc">Ben borçluyum</button><button data-v="alacak">Bana borçlu</button></div>
+ <label class="fld"><span>Kişi ya da kurum</span><input id="dw" maxlength="60" placeholder="ör. Ahmet, Kuyumcu"></label>
+ <div class="row2"><label class="fld"><span>Tutar (₺)</span><input id="da" inputmode="decimal" placeholder="0,00"></label><label class="fld"><span>Vade (isteğe bağlı)</span><input type="date" id="ddue"></label></div>
+ <label class="fld"><span>Not</span><input id="dn" maxlength="80"></label><p class="err" id="derr"></p><div class="acts"><button class="btn pri" id="dsave">Kaydet</button></div>`,b=>{
+  let dir='borc';segWire(b.querySelector('#dd'),dir,v=>dir=v);
+  b.querySelector('#dsave').onclick=()=>{const who=b.querySelector('#dw').value.trim(),amt=parseAmt(b.querySelector('#da').value);if(!who||!(amt>0)){b.querySelector('#derr').textContent='Kişi ve tutar gerekli.';return}
+   D.state.debts.push({id:uid(),dir,who,amt,due:b.querySelector('#ddue').value||'',note:b.querySelector('#dn').value.trim(),paid:false});markDirty('state');closeSheet()}})}
+function openGoal(){openSheet('Birikim hedefi',`<label class="fld"><span>Hedef</span><input id="gn" maxlength="60" placeholder="ör. Tatil, acil durum fonu"></label><div class="row2"><label class="fld"><span>Hedef tutar (₺)</span><input id="gt" inputmode="decimal"></label><label class="fld"><span>Şu an biriken (₺)</span><input id="gs" inputmode="decimal" placeholder="0"></label></div><p class="err" id="gerr"></p><div class="acts"><button class="btn pri" id="gsave">Kaydet</button></div>`,b=>{
+  b.querySelector('#gsave').onclick=()=>{const n=b.querySelector('#gn').value.trim(),t=parseAmt(b.querySelector('#gt').value),s=parseAmt(b.querySelector('#gs').value)||0;if(!n||!(t>0)){b.querySelector('#gerr').textContent='Ad ve hedef tutar gerekli.';return}D.state.goals.push({id:uid(),n,target:t,saved:s});markDirty('state');closeSheet()}})}
+function openGoalAdd(g){openSheet(g.n+' için para ekle',`<label class="fld amt"><span>Tutar (₺) · çekmek için eksi yaz</span><input id="ga" inputmode="decimal"></label><p class="err" id="gaerr"></p><div class="acts"><button class="btn pri" id="gasave">Ekle</button></div>`,b=>{
+  b.querySelector('#gasave').onclick=()=>{const v=String(b.querySelector('#ga').value).trim(),neg=v.startsWith('-'),a=parseAmt(v.replace(/^-/,''));if(!(a>0)){b.querySelector('#gaerr').textContent='Tutar gir.';return}g.saved=Math.max(0,Math.round((g.saved+(neg?-a:a))*100)/100);markDirty('state');closeSheet()}})}
+function openAcc(a){const ed=!!a,used=ed&&allTx().some(x=>x.acc===a.id);openSheet(ed?'Hesabı düzenle':'Yeni hesap',`<label class="fld"><span>Ad</span><input id="an" maxlength="40" value="${esc(ed?a.n:'')}" placeholder="ör. Ziraat maaş hesabı"></label>
+ <div class="row2"><label class="fld"><span>Tür</span><select id="ak">${Object.entries(KIND).map(([k,v])=>`<option value="${k}"${ed&&a.k===k?' selected':''}>${v}</option>`).join('')}</select></label><label class="fld"><span>Açılış bakiyesi (₺)</span><input id="ao" inputmode="decimal" value="${ed&&a.open?fmtIn(a.open):''}" placeholder="0"></label></div>
+ <p class="small mute">Kredi kartında mevcut borcu eksi olarak yaz (ör. -4500).</p><p class="err" id="aerr"></p><div class="acts"><button class="btn pri" id="asave">Kaydet</button>${ed&&D.state.accs.length>1?(used?'<span class="small mute" style="align-self:center">İşlemi olan hesap silinemez.</span>':'<button class="btn ghost danger" id="adel">Sil</button>'):''}</div>`,b=>{
+  b.querySelector('#asave').onclick=()=>{const n=b.querySelector('#an').value.trim();if(!n){b.querySelector('#aerr').textContent='Ad gerekli.';return}const ov=String(b.querySelector('#ao').value).trim(),open=ov?(ov.startsWith('-')?-1:1)*(parseAmt(ov.replace(/^-/,''))||0):0;
+   if(ed){a.n=n;a.k=b.querySelector('#ak').value;a.open=open}else D.state.accs.push({id:uid(),n,k:b.querySelector('#ak').value,open});markDirty('state');closeSheet()};
+  const d=b.querySelector('#adel');if(d)d.onclick=()=>{if(!arm(d))return;D.state.accs=D.state.accs.filter(x=>x.id!==a.id);markDirty('state');closeSheet()}})}
+function openCat(c){const ed=!!c;openSheet(ed?'Kategoriyi düzenle':'Yeni kategori',`${ed?'':'<div class="seg" id="ct"><button data-v="out">Gider</button><button data-v="in">Gelir</button></div>'}<label class="fld"><span>Ad</span><input id="cn" maxlength="30" value="${esc(ed?c.n:'')}"></label><span class="lbl2">Renk</span><div class="chips" id="cc">${PAL.map(p=>`<button class="chip" data-col="${p}" aria-label="Renk ${p}"><i class="dot" style="background:${p};width:18px;height:18px"></i></button>`).join('')}</div>
+ <p class="err" id="cerr"></p><div class="acts"><button class="btn pri" id="csave">Kaydet</button>${ed&&cats(c.t).length>1?'<button class="btn ghost danger" id="cdel">Sil</button>':''}</div>${ed?'<p class="small mute">Silersen bu kategorideki işlemler "Diğer"e taşınır.</p>':''}`,b=>{
+  let t='out',col=ed?c.c:PAL[D.state.cats.length%PAL.length];if(!ed)segWire(b.querySelector('#ct'),t,v=>t=v);
+  const pc=()=>b.querySelectorAll('[data-col]').forEach(e=>e.classList.toggle('on',e.dataset.col===col));pc();
+  b.querySelector('#cc').addEventListener('click',e=>{const x=e.target.closest('[data-col]');if(x){col=x.dataset.col;pc()}});
+  b.querySelector('#csave').onclick=()=>{const n=b.querySelector('#cn').value.trim();if(!n){b.querySelector('#cerr').textContent='Ad gerekli.';return}if(ed){c.n=n;c.c=col}else D.state.cats.push({id:uid(),n,t,c:col});markDirty('state');closeSheet()};
+  const d=b.querySelector('#cdel');if(d)d.onclick=()=>{if(!arm(d))return;D.state.cats=D.state.cats.filter(x=>x.id!==c.id);const to=otherCat(c.t);
+   for(const k in D.tx){let ch=false;D.tx[k].forEach(x=>{if(x.cat===c.id){x.cat=to;ch=true}});if(ch)markDirty('tx-'+k)}D.state.rules.forEach(r=>{if(r.cat===c.id)r.cat=to});delete D.state.budgets[c.id];markDirty('state');closeSheet()}})}
+function saveFile(n,data,type){const u=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('İndirildi')}
+/* yapay zekâ bağlantısı */
+const AIP={anthropic:{n:'Claude (Anthropic)',m:'claude-sonnet-5-5',h:'Anahtarı console.anthropic.com adresinden al.'},openai:{n:'ChatGPT (OpenAI)',m:'gpt-4o',h:'Anahtarı platform.openai.com adresinden al.'},gemini:{n:'Gemini (Google)',m:'gemini-2.5-flash',h:'Anahtarı aistudio.google.com adresinden ücretsiz alabilirsin.'},compat:{n:'OpenAI uyumlu (OpenRouter, Groq, Ollama…)',m:'',h:'OpenAI biçimini destekleyen her servis olur. Ekstre görüntüsü için görsel destekli bir model seç.'}};
+let AI=(()=>{try{return JSON.parse(localStorage.getItem('evbutce-ai')||'null')||{}}catch(e){return{}}})();
+function saveAI(){try{localStorage.setItem('evbutce-ai',JSON.stringify(AI))}catch(e){}}
+const aiName=()=>AI.p&&AIP[AI.p]?(AI.p==='compat'?'':AIP[AI.p].n.split(' (')[0]+' · ')+(AI.m||AIP[AI.p].m):'';
+function aiForm(){const p=$('#aip').value,d=AIP[p];$('#aiuw').hidden=p!=='compat';$('#aim').placeholder=d?(d.m?'Boş bırakırsan: '+d.m:'ör. openai/gpt-4o'):'';$('#aihelp').textContent=d?d.h:''}
+function aiErr(code,msg){const e=new Error(msg||code);e.code=code;return e}
+const toB64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const s=String(r.result),c=s.indexOf(',');res({mt:s.slice(5,s.indexOf(';')),d:s.slice(c+1)})};r.onerror=()=>rej(aiErr('image_rejected'));r.readAsDataURL(blob)});
+async function aiCall(cfg,text,o={}){const p=cfg.p,key=(cfg.k||'').trim(),m=(cfg.m||'').trim()||AIP[p].m;const imgs=await Promise.all((o.images||[]).map(toB64));let url,h={'content-type':'application/json'},body;
+ if(p==='anthropic'){url='https://api.anthropic.com/v1/messages';h['x-api-key']=key;h['anthropic-version']='2023-06-01';h['anthropic-dangerous-direct-browser-access']='true';body={model:m,max_tokens:16000,messages:[{role:'user',content:[...imgs.map(i=>({type:'image',source:{type:'base64',media_type:i.mt,data:i.d}})),{type:'text',text}]}]}}
+ else if(p==='gemini'){url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent';h['x-goog-api-key']=key;body={contents:[{role:'user',parts:[...imgs.map(i=>({inline_data:{mime_type:i.mt,data:i.d}})),{text}]}]}}
+ else{url=p==='openai'?'https://api.openai.com/v1/chat/completions':String(cfg.u||'').trim().replace(/\/+$/,'').replace(/\/chat\/completions$/,'')+'/chat/completions';if(key)h.authorization='Bearer '+key;
+  body={model:m,messages:[{role:'user',content:imgs.length?[{type:'text',text},...imgs.map(i=>({type:'image_url',image_url:{url:'data:'+i.mt+';base64,'+i.d}}))]:text}]}}
+ let r;try{r=await fetch(url,{method:'POST',headers:h,body:JSON.stringify(body),signal:o.signal})}catch(e){throw aiErr(e&&e.name==='AbortError'?'cancelled':'network')}
+ let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok){const er=j&&(Array.isArray(j)?j[0]&&j[0].error:j.error);const msg=er&&(er.message||(typeof er==='string'?er:''))||(j&&j.message)||('HTTP '+r.status);throw aiErr(r.status===401||r.status===403?'auth':r.status===429?'rate_limited':r.status===413?'prompt_too_large':'api',String(msg).slice(0,240))}
+ let out='';try{if(p==='anthropic')out=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');else if(p==='gemini')out=(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(x=>x.text||'').join('');else{const c=j.choices[0].message.content;out=Array.isArray(c)?c.map(x=>x.text||'').join(''):String(c||'')}}catch(e){}
+ if(!out.trim())throw aiErr('api','Boş yanıt geldi');o.onText&&o.onText({text:out});return{text:out}}
+function makeSample(){if(!AI.p||!AIP[AI.p]||(AI.p==='compat'?!AI.u||!AI.m:!AI.k))return null;const f=(t,o)=>aiCall(AI,t,o);
+ f.json=async(t,o)=>{const r=await aiCall(AI,t,o),s=r.text.replace(/```(?:json)?/gi,''),a=s.indexOf('['),b=s.lastIndexOf(']');if(a<0||b<a)throw aiErr('invalid_json');try{return JSON.parse(s.slice(a,b+1))}catch(e){throw aiErr('invalid_json')}};
+ f.limits=async()=>({images:{maxCount:6}});return f}
+function aiRead(){return{p:$('#aip').value,u:$('#aiu').value.trim(),m:$('#aim').value.trim(),k:$('#aik').value.trim()}}
+function aiCheck(c){if(!c.p)return'Bir servis seç.';if(c.p==='compat'&&!/^https?:\/\//.test(c.u))return'API adresini http(s):// ile yaz.';if(c.p==='compat'&&!c.m)return'Model adını yaz.';if(c.p!=='compat'&&!c.k)return'API anahtarını yapıştır.';return''}
+/* events */
+document.addEventListener('click',async e=>{const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,s=D.state;
+ if(b.hasAttribute('data-confirm')&&!arm(b))return;
+ switch(a){
+ case'add':openTx(null);break;case'close':closeSheet();break;
+ case'edit':{const x=findTx(id);if(x)openTx(x);break}
+ case'pp':cur=pShift(cur,-1);view==='hareketler'?hList():render();break;
+ case'pn':cur=pShift(cur,1);view==='hareketler'?hList():render();break;
+ case'ai':runAI();break;
+ case'aisave':{const c=aiRead(),m=aiCheck(c);if(m){$('#aierr').textContent=m;break}AI=c;saveAI();sampleFn=makeSample();toast('Yapay zekâ bağlandı');render();break}
+ case'aidel':AI={};saveAI();sampleFn=null;aiText='';toast('Bağlantı kaldırıldı');render();break;
+ case'aitest':{const c=aiRead(),m=aiCheck(c),o=$('#aierr');if(m){o.textContent=m;break}o.textContent='Deneniyor…';try{const r=await aiCall(c,'Yalnızca "tamam" yaz.');o.textContent='Bağlantı çalışıyor ✓ Yanıt: '+r.text.trim().slice(0,40)+' (kaydetmeyi unutma)'}catch(err){o.textContent=errMsg(err)}break}case'aistop':aiCtl&&aiCtl.abort();break;
+ case'newrule':openRule();break;case'newdebt':openDebt();break;case'newgoal':openGoal();break;case'newacc':openAcc(null);break;case'newcat':openCat(null);break;
+ case'editacc':openAcc(s.accs.find(x=>x.id===id));break;case'editcat':openCat(catById(id));break;
+ case'ruletog':{const r=s.rules.find(x=>x.id===id);if(r){r.off=!r.off;if(!r.off){const t=today();let g=0;while(r.next<t&&g++<400)r.next=advR(r)}markDirty('state');render()}break}
+ case'ruledel':s.rules=s.rules.filter(x=>x.id!==id);markDirty('state');render();break;
+ case'debtpaid':{const d=s.debts.find(x=>x.id===id);if(d){d.paid=!d.paid;markDirty('state');render()}break}
+ case'debtdel':s.debts=s.debts.filter(x=>x.id!==id);markDirty('state');render();break;
+ case'goaladd':{const g=s.goals.find(x=>x.id===id);if(g)openGoalAdd(g);break}
+ case'goaldel':s.goals=s.goals.filter(x=>x.id!==id);markDirty('state');render();break;
+ case'csvdl':saveFile('ev-butcesi.csv',csv(),'text/csv');break;
+ case'bkdl':saveFile('ev-butcesi-yedek-'+today()+'.json',JSON.stringify(D),'application/json');break;
+ case'csvcp':try{await navigator.clipboard.writeText(csv());toast('Kopyalandı; Excel\'e yapıştırabilirsin')}catch(err){toast('Kopyalanamadı')}break;
+ case'estop':eCtl&&eCtl.abort();break;
+ case'eretry':if(lastFile)handleFile(lastFile);break;
+ case'epw':{const p=$('#epw').value;if(p&&lastFile)handleFile(lastFile,p);break}
+ case'etext':{const t=$('#etext').value.trim();if(!t){setEst('Önce metni yapıştır.',true);break}if(!sampleFn){setEst('Önce Ayarlar\'dan bir yapay zekâ servisi bağla.',true);break}if(eBusy)break;lastFile=null;rev=[];$('#erev').innerHTML='';eBusySet(true);await runParse(t,null);break}
+ case'rall':{const on=!rev.every(r=>r.sel||r.type==='transfer');rev.forEach(r=>{if(r.type!=='transfer')r.sel=on});paintRev();break}
+ case'rcancel':rev=[];$('#erev').innerHTML='';setEst('');break;
+ case'rimport':importRev();break}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='bkf'){const f=t.files[0];t.value='';if(!f)return;f.text().then(x=>{const o=JSON.parse(x);if(!o||!o.state||typeof o.tx!=='object')throw 0;if(allTx().length&&!confirm('Bu cihazdaki mevcut veriler yedektekiyle değiştirilsin mi?'))return;D=o;fixState();cur=periodOf(today());markDirty('state');flush();toast('Yedek geri yüklendi');render()}).catch(()=>toast('Geçersiz yedek dosyası'));return}
+ if(t.dataset.ri!=null){rev[+t.dataset.ri].sel=t.checked;paintRev();return}
+ if(t.dataset.rt!=null){const r=rev[+t.dataset.rt];r.type=t.value;r.touched=true;if(r.type==='transfer')r.sel=false;else{const ct=r.type;if((catById(r.cat)||{}).t!==ct)r.cat=otherCat(ct);r.sel=true}paintRev();return}
+ if(t.dataset.rc!=null){const r=rev[+t.dataset.rc];r.cat=t.value;r.touched=true;paintRev();return}
+ if(t.dataset.bud!=null){const v=parseAmt(t.value);if(v>0)D.state.budgets[t.dataset.bud]=v;else delete D.state.budgets[t.dataset.bud];markDirty('state');t.blur();render()}});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},60));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();if(e.key==='Enter'&&e.target.id==='epw'){const p=e.target.value;if(p&&lastFile)handleFile(lastFile,p)}});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v&&v!==view)go(v)});
+sampleFn=makeSample();
+/* boot */
+cur=periodOf(today());go(location.hash.slice(1)||'ozet');
+function afterLoad(){loaded=true;postRules();render()}
+(async()=>{let u=null,id=null;
+ if(C&&C.use){try{[db,u,sampleFn,dlFn]=await Promise.all(['db','user','sample','downloads'].map(n=>C.use(n).catch(()=>null)))}catch(e){}}
+ try{id=u?await u.id():null}catch(e){}
+ let canW=null;try{canW=u?await u.can('data.write'):null}catch(e){}
+ if(!db||!id||canW===false){local=true;try{const s=JSON.parse(localStorage.getItem('evbutce')||'null');if(s&&s.state)D=s}catch(e){}fixState();setSync('Bu cihazda');afterLoad();return}
+ col=db.collection('data/users/'+id);
+ const timer=setTimeout(()=>{if(!loaded){setSync('Bağlantı bekleniyor…');afterLoad()}},10000);
+ unsub=col.onSnapshot(snap=>{if(local)return;for(const d of snap.docs){const k=d.id;if(dirty.has(k)||inflight[k])continue;const b=d.data()||{};
+   if(k==='state')D.state=JSON.parse(JSON.stringify(b));else if(k.startsWith('tx-'))D.tx[k.slice(3)]=JSON.parse(JSON.stringify(b.items||[]))}
+  fixState();
+  if(!snap.metadata.fromCache){clearTimeout(timer);if(!loaded){cur=periodOf(today());afterLoad();}setSync(dirty.size?'Kaydediliyor…':'Kaydedildi')}
+  render()},err=>{clearTimeout(timer);setSync('Senkron hatası');if(!loaded)afterLoad()});
+})();
+}
+</script>
+</body></html>
